@@ -2,7 +2,7 @@
 
 These tests verify:
 - Outbound input messages use PayloadType.OUTPUT and incrementing sequence numbers (starting at 0)
-- Handshake MessageSchemaVersion is numeric (1)
+- Handshake MessageSchemaVersion is the string "1.0" (matches the Go plugin)
 - Line ending normalization maps LF/CRLF to CR
 """
 
@@ -68,7 +68,7 @@ async def test_input_payload_type_and_sequence() -> None:
 
 
 @pytest.mark.asyncio
-async def test_handshake_schema_version_numeric() -> None:
+async def test_handshake_schema_version_string() -> None:
     cfg = WebSocketConfig(url="wss://example/stream", token="T")
     dc = SessionDataChannel(cfg)
     dummy = DummyChannel()
@@ -81,9 +81,9 @@ async def test_handshake_schema_version_numeric() -> None:
     payload = dummy.sent[0]
     assert isinstance(payload, str)
     obj = json.loads(payload)
-    # MessageSchemaVersion should be an integer 1
-    assert isinstance(obj.get("MessageSchemaVersion"), int)
-    assert obj.get("MessageSchemaVersion") == 1
+    # The service rejects a numeric value with close code 1003
+    # "Invalid TEXT frame format"; the Go plugin sends the string "1.0".
+    assert obj.get("MessageSchemaVersion") == "1.0"
 
 
 @pytest.mark.asyncio
