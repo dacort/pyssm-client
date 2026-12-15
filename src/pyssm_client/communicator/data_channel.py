@@ -441,7 +441,9 @@ class SessionDataChannel(IDataChannel):
         try:
             # Create handshake message as per AWS SSM protocol
             handshake_message = {
-                "MessageSchemaVersion": 1,
+                # Must be a string: the service now rejects a numeric value
+                # with close 1003 "Invalid TEXT frame format".
+                "MessageSchemaVersion": "1.0",
                 "RequestId": str(uuid.uuid4()),
                 "TokenValue": self._config.token,
                 # Include optional fields when available (matches Go behavior)
